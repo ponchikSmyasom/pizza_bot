@@ -26,6 +26,16 @@ class OrderSession
     [response, markup]
   end
 
+  def handle_callback(callback_query)
+    if @current_state.nil?
+      return ["Сначала начните заказ командой /start", nil]
+    end
+    result = @current_state.handle_callback(self, callback_query)
+    # handle возвращает [текст, клавиатура] или только текст
+    response, markup = result
+    [response, markup]
+  end
+
   def transition_to(state_class)
     @current_state = state_class
   end

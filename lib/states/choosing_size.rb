@@ -9,9 +9,10 @@ module States
     def handle(context, message)
       if SIZES.include?(message.text)
         context.order.size = message.text
-        context.transition_to(ChoosingCrust.new)
+        context.transition_to(States::ChoosingCrust.new)
         context.current_state.handle(context, message)
       else
+        context.order.status = 'выбор размера'
         [ "Пожалуйста, выберите размер: #{SIZES.join(', ')}.",
           Telegram::Bot::Types::ReplyKeyboardMarkup.new(
             keyboard: SIZES.map { |s| [{ text: s }] }, one_time_keyboard: true, resize_keyboard: true
