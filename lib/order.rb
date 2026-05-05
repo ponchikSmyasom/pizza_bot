@@ -1,19 +1,30 @@
-class Order
-  attr_accessor :size, :crust, :toppings, :status, :address, :created_at
-  attr_reader :id, :user_id
+require 'sequel'
+require 'json'
+require_relative '../config/database'
 
-  def initialize
-    @id = nil
-    @user_id = nil
-    @status = nil
-    @size = nil 
-    @crust = nil
-    @toppings = []
-    @address = nil
-    @created_at = nil
+class Order < Sequel::Model
+
+  def before_create
+    self.created_at ||= Time.now
+  end
+
+  def before_save
+    if toppings.is_a?(Array)
+      self.toppings = toppings.to_json
+    end
+    super
+  end
+
+  def after_initialize
+    super
+    if toppings.nil? 
+      self.toppings = [] 
+    elsif toppings.is_a?(String) || !toppings.empty?
+      self.toppings = JSON.parse(toppings)
+    end
   end
 
   def to_str
-    "номер заказа: #{@id}\nРазмер пиццы: #{@size}\nтип теста: #{@crust}\nТоппинги: #{@toppings.join(', ')}\nАдресс: #{@address}\nСтатус: #{@status}\nДата создания: #{@created_at}"
+    "Размер пиццы: #{self.size}\nтип теста: #{self.crust}\nТоппинги: #{self.toppings.join(', ')}\nАдресс: #{self.address}\nСтатус: #{self.status}\nДата создания: #{self.created_at}"
   end
 end

@@ -11,7 +11,8 @@ module States
                 context.current_state.handle(context, message)
             else
                 context.order.status = 'выбор типа теста'
-                [ "Вы выбрали размер: #{message.text}. Теперь выберите тип теста: #{CRUSTIES.join(', ')}.",
+                [ "Вы выбрали размер: #{message.text}. Теперь выберите тип теста: #{CRUSTIES.join(', ')}.
+                \nИли /cancel для отмены заказа",
                 Telegram::Bot::Types::ReplyKeyboardMarkup.new(
                     keyboard: CRUSTIES.map { |с| [{ text: с }] }, one_time_keyboard: true, resize_keyboard: true
                 )

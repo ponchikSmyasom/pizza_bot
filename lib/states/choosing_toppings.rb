@@ -17,7 +17,11 @@ module States
             when 'topping:done'
                 context.transition_to(States::EnteringAddress.new)
                 context.order.status = 'выбор адресса'
-                ['Отлично, теперь введите адресс доставки: ', nil]
+                ['Отлично, теперь введите адресс доставки(для отмены нажмите /cancel): ', nil]
+            when 'topping:cancel'
+                context.current_state = nil
+                context.order = nil
+                ['Хорошо нажмите /start, чтобы начать новый заказ', nil]
             when /^topping:toggle:(.+)$/
                 topping = $1
                 current = context.order.toppings
@@ -35,6 +39,7 @@ module States
         private
 
         def build_keyboard(selected)
+            selected ||= []
             buttons = TOPPINGS.map do |topping|
                 symbol = (selected.include?(topping) ? '✅' : '◻️')
                 Telegram::Bot::Types::InlineKeyboardButton.new(
@@ -46,7 +51,11 @@ module States
                     text: "Готово", 
                     callback_data: "topping:done"
             )
-            Telegram::Bot::Types::InlineKeyboardMarkup.new(inline_keyboard: buttons.each_slice(2).to_a << [done_btn])
+            cancel_btn = Telegram::Bot::Types::InlineKeyboardButton.new(
+                    text: "Отмена", 
+                    callback_data: "topping:cancel"
+            )
+            Telegram::Bot::Types::InlineKeyboardMarkup.new(inline_keyboard: buttons.each_slice(2).to_a << [done_btn] << [cancel_btn])
         end
     end
 end
